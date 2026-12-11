@@ -22,7 +22,7 @@ export function MenuItem({ to, label, icon: Icon, onNavigate }: MenuItemProps) {
       onClick={onNavigate}
       className={({ isActive }) =>
         [
-          "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+          "group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
           isActive
             ? "bg-accent text-white shadow-[0_8px_20px_-8px_rgba(124,108,255,0.8)]"
             : "text-slate-300 hover:bg-white/10 hover:text-white",

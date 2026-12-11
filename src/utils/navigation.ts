@@ -2,7 +2,7 @@
  * Configuración central de navegación.
  *
  * Única fuente de verdad para el menú del Sidebar y para el Breadcrumb.
- * Si se añade un módulo nuevo, basta con registrarlo aquí.
+ * Si se añade un módulo nuevo, basta con registrarlo aquí, en su grupo.
  */
 
 import {
@@ -30,26 +30,51 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
-export const NAV_ITEMS: NavItem[] = [
-  { to: "/inicio", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/categorias", label: "Categorías", icon: Tags },
-  { to: "/productos", label: "Productos", icon: Package },
-  { to: "/proveedores", label: "Proveedores", icon: Truck },
-  { to: "/clientes", label: "Clientes", icon: Users },
-  { to: "/ventas", label: "Ventas", icon: ShoppingCart },
-  { to: "/caja", label: "Caja diaria", icon: Wallet },
-  { to: "/gastos", label: "Gastos y saldo", icon: Receipt },
-  { to: "/productos-por-pedir", label: "Productos por pedir", icon: AlertTriangle },
-  { to: "/historial", label: "Historial", icon: History },
-  { to: "/ventas-por-producto", label: "Más vendidos", icon: TrendingUp },
-  { to: "/rentabilidad", label: "Rentabilidad", icon: LineChart },
+export interface NavGroup {
+  /** Título del grupo. Sin título, los módulos van sueltos arriba. */
+  label?: string;
+  items: NavItem[];
+}
+
+/** Módulos agrupados por tarea, de lo más usado a lo más ocasional. */
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    items: [{ to: "/inicio", label: "Dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "Ventas y clientes",
+    items: [
+      { to: "/ventas", label: "Ventas", icon: ShoppingCart },
+      { to: "/historial", label: "Historial", icon: History },
+      { to: "/clientes", label: "Clientes", icon: Users },
+    ],
+  },
+  {
+    label: "Inventario",
+    items: [
+      { to: "/productos", label: "Productos", icon: Package },
+      { to: "/categorias", label: "Categorías", icon: Tags },
+      { to: "/productos-por-pedir", label: "Productos por pedir", icon: AlertTriangle },
+      { to: "/proveedores", label: "Proveedores", icon: Truck },
+    ],
+  },
+  {
+    label: "Dinero",
+    items: [
+      { to: "/caja", label: "Caja diaria", icon: Wallet },
+      { to: "/gastos", label: "Gastos y saldo", icon: Receipt },
+    ],
+  },
+  {
+    label: "Reportes",
+    items: [
+      { to: "/ventas-por-producto", label: "Más vendidos", icon: TrendingUp },
+      { to: "/rentabilidad", label: "Rentabilidad", icon: LineChart },
+    ],
+  },
 ];
 
 /** Mapa ruta -> etiqueta, usado por el breadcrumb. */
-export const ROUTE_LABELS: Record<string, string> = NAV_ITEMS.reduce(
-  (acc, item) => {
-    acc[item.to] = item.label;
-    return acc;
-  },
-  {} as Record<string, string>,
+export const ROUTE_LABELS: Record<string, string> = Object.fromEntries(
+  NAV_GROUPS.flatMap((grupo) => grupo.items).map((item) => [item.to, item.label]),
 );

@@ -9,7 +9,7 @@
  */
 
 import { Boxes } from "lucide-react";
-import { NAV_ITEMS } from "@/utils/navigation";
+import { NAV_GROUPS } from "@/utils/navigation";
 import { MenuItem } from "@/components/layout/MenuItem";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { useAuth } from "@/hooks/useAuth";
@@ -54,16 +54,28 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           </div>
         </div>
 
-        {/* Menú (scroll si crece) */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
-          {NAV_ITEMS.map((item) => (
-            <MenuItem
-              key={item.to}
-              to={item.to}
-              label={item.label}
-              icon={item.icon}
-              onNavigate={onClose}
-            />
+        {/* Menú por grupos (scroll si crece) */}
+        <nav aria-label="Módulos" className="flex-1 space-y-3 overflow-y-auto px-3 py-2">
+          {NAV_GROUPS.map((grupo) => (
+            <div key={grupo.label ?? "principal"}>
+              {grupo.label ? (
+                <h2 className="px-3 pb-1 text-xs font-medium tracking-normal text-slate-400">
+                  {grupo.label}
+                </h2>
+              ) : null}
+              <ul className="space-y-0.5">
+                {grupo.items.map((item) => (
+                  <li key={item.to}>
+                    <MenuItem
+                      to={item.to}
+                      label={item.label}
+                      icon={item.icon}
+                      onNavigate={onClose}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
 
