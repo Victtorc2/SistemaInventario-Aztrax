@@ -9,11 +9,12 @@
  *   - totals: subtotal, descuento y total calculados (memoizados).
  *
  * Reglas de stock: la cantidad de una línea nunca supera el stock del producto
- * ni baja de 1. Devuelve códigos de resultado para que la página muestre el
+ * ni baja de 1. La venta a medias se guarda en la pestaña (sessionStorage), así
+ * cambiar de pantalla o recargar no la pierde. Devuelve códigos de resultado para que la página muestre el
  * toast adecuado sin conocer la lógica.
  */
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Producto } from "@/types/producto";
 import {
   cartItemKey,
@@ -43,21 +44,64 @@ function makeUid(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function useCart() {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [descuento, setDescuentoState] = useState<DescuentoState>({
-    tipo: "ninguno",
-    valor: 0,
-  });
+/** Lo que se conserva de una venta a medias. */
+interface Borrador {
+  items: CartItem[];
+  descuento: DescuentoState;
+  metodoPago: MetodoPago;
+  tipoPago: TipoPago;
+  clienteId: number | null;
+  clienteNombre: string;
+  clienteDocumento: string;
+}
+
+function leerBorrador(clave: string): Partial<Borrador> {
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(clave) ?? "{}") as Partial<Borrador>;
+    return Array.isArray(guardado.items) ? guardado : {};
+  } catch {
+    return {};
+  }
+}
+
+/** `usuarioId` separa las ventas a medias si otra persona entra en la misma pestaña. */
+export function useCart(usuarioId: number | undefined) {
+  const clave = `inventario.venta.${usuarioId ?? 0}`;
+  const [inicial] = useState(() => leerBorrador(clave));
+  const [items, setItems] = useState<CartItem[]>(inicial.items ?? []);
+  const [descuento, setDescuentoState] = useState<DescuentoState>(
+    inicial.descuento ?? { tipo: "ninguno", valor: 0 },
+  );
   // Forma de pago de la venta. Por defecto efectivo (el caso más común).
-  const [metodoPago, setMetodoPago] = useState<MetodoPago>("efectivo");
+  const [metodoPago, setMetodoPago] = useState<MetodoPago>(inicial.metodoPago ?? "efectivo");
   // Tipo de pago: contado (por defecto) o crédito (fiado).
-  const [tipoPago, setTipoPago] = useState<TipoPago>("contado");
+  const [tipoPago, setTipoPago] = useState<TipoPago>(inicial.tipoPago ?? "contado");
   // Cliente asociado (obligatorio si es crédito; opcional al contado).
-  const [clienteId, setClienteId] = useState<number | null>(null);
+  const [clienteId, setClienteId] = useState<number | null>(inicial.clienteId ?? null);
   // Datos rápidos del cliente para ventas al contado (opcional).
-  const [clienteNombre, setClienteNombre] = useState<string>("");
-  const [clienteDocumento, setClienteDocumento] = useState<string>("");
+  const [clienteNombre, setClienteNombre] = useState<string>(inicial.clienteNombre ?? "");
+  const [clienteDocumento, setClienteDocumento] = useState<string>(inicial.clienteDocumento ?? "");
+  // Mientras se registra la venta no se conserva: si se recargara la página justo
+  // entonces, reaparecería un carrito ya vendido y podría cobrarse dos veces.
+  const [registrando, setRegistrando] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (registrando || items.length === 0) {
+        sessionStorage.removeItem(clave);
+        return;
+      }
+      const borrador: Borrador = {
+        items, descuento, metodoPago, tipoPago, clienteId, clienteNombre, clienteDocumento,
+      };
+      sessionStorage.setItem(clave, JSON.stringify(borrador));
+    } catch {
+      // Sin almacenamiento disponible el carrito funciona igual, solo que no se conserva.
+    }
+  }, [
+    clave, registrando, items, descuento, metodoPago, tipoPago,
+    clienteId, clienteNombre, clienteDocumento,
+  ]);
 
   /** Cantidad máxima de una línea: el stock si es producto; sin tope si es libre. */
   const maxCantidad = (it: CartItem): number =>
@@ -89,6 +133,19 @@ export function useCart() {
       );
     });
     return result;
+  }, []);
+
+  /** Pone al día precio y stock; quita lo que ya no se puede vender. */
+  const actualizarProductos = useCallback((actuales: Producto[]) => {
+    const porId = new Map(actuales.map((p) => [p.id, p]));
+    setItems((prev) =>
+      prev.flatMap((it): CartItem[] => {
+        const producto = it.kind === "producto" ? porId.get(it.producto.id) : undefined;
+        if (it.kind !== "producto" || !producto) return [it];
+        if (!producto.is_active || producto.stock <= 0) return [];
+        return [{ ...it, producto, cantidad: Math.min(it.cantidad, producto.stock) }];
+      }),
+    );
   }, []);
 
   /** Agrega una línea libre (producto no registrado) al carrito. */
@@ -172,6 +229,8 @@ export function useCart() {
     totals,
     isEmpty: items.length === 0,
     addItem,
+    actualizarProductos,
+    setRegistrando,
     addLibre,
     increment,
     decrement,

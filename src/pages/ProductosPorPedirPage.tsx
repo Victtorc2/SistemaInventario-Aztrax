@@ -134,7 +134,7 @@ export function ProductosPorPedirPage() {
         </>
       }
     >
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <FilterCard
           icon={Siren} tono="rojo" titulo="Pedir hoy" valor={contar("hoy")}
           ayuda="Se acaban antes de que llegue el pedido"

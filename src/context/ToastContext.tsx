@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       {/* Pila de toasts */}
-      <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex w-full max-w-sm flex-col gap-2">
+      <div className="pointer-events-none fixed inset-x-4 top-20 z-50 flex flex-col gap-2 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:top-auto sm:w-full sm:max-w-sm">
         {toasts.map((t) => {
           const Icon = ICONS[t.type];
           return (

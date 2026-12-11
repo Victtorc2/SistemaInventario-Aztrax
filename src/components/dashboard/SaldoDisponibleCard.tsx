@@ -73,13 +73,13 @@ export function SaldoDisponibleCard({ saldo }: SaldoDisponibleCardProps) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {items.map((it) => {
           const Icon = it.icon;
           return (
             <div
               key={it.label}
-              className="rounded-xl border border-line bg-paper/40 px-4 py-3"
+              className="rounded-xl border border-line bg-paper/40 px-3 sm:px-4 py-3"
             >
               <div className="mb-1 flex items-center gap-1.5">
                 <span
@@ -94,7 +94,7 @@ export function SaldoDisponibleCard({ saldo }: SaldoDisponibleCardProps) {
               <p className="text-lg font-semibold tabular-nums text-ink">
                 {formatMoney(it.saldo)}
               </p>
-              <div className="mt-1 flex items-center justify-between text-[11px]">
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-[11px]">
                 <span className="text-emerald-600">
                   + {formatMoney(it.ingresos)}
                 </span>
@@ -105,7 +105,7 @@ export function SaldoDisponibleCard({ saldo }: SaldoDisponibleCardProps) {
         })}
 
         {/* Total */}
-        <div className="rounded-xl border border-ink bg-ink px-4 py-3 text-white">
+        <div className="col-span-2 rounded-xl border border-ink bg-ink px-4 sm:col-span-1 py-3 text-white">
           <div className="mb-1 flex items-center gap-1.5">
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white/15">
               <Wallet size={13} />

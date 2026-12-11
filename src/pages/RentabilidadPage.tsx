@@ -146,7 +146,7 @@ export function RentabilidadPage() {
         </div>
       ) : loading || !data ? (
         <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <CardSkeleton key={i} />
             ))}
@@ -156,7 +156,7 @@ export function RentabilidadPage() {
       ) : (
         <div className="flex flex-col gap-6">
           {/* Resumen */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <ResumenCard
               icon={Wallet}
               label="Ingresos"
@@ -213,14 +213,14 @@ function ResumenCard({
   tone: string;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+    <div className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
       <div
         className={`mb-3 flex h-9 w-9 items-center justify-center rounded-lg ${TONES[tone]}`}
       >
         <Icon size={18} />
       </div>
       <p className="text-sm text-ink-faint">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">{value}</p>
     </div>
   );
 }
@@ -318,13 +318,13 @@ function RentabilidadPorProducto({ data }: { data: ReporteRentabilidad }) {
         <p className="text-xs text-ink-faint">Ordenado por ganancia</p>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-left text-sm">
+        <table className="w-full text-left sm:min-w-[720px] text-sm">
           <thead className="bg-paper/50">
             <tr className="border-b border-line text-xs uppercase tracking-wide text-ink-faint">
               <th className="px-5 py-3 font-medium">Producto</th>
-              <th className="px-5 py-3 text-center font-medium">Uds.</th>
-              <th className="px-5 py-3 text-right font-medium">Ingresos</th>
-              <th className="px-5 py-3 text-right font-medium">Costo</th>
+              <th className="hidden px-5 py-3 text-center font-medium sm:table-cell">Uds.</th>
+              <th className="hidden px-5 py-3 text-right font-medium sm:table-cell">Ingresos</th>
+              <th className="hidden px-5 py-3 text-right font-medium sm:table-cell">Costo</th>
               <th className="px-5 py-3 text-right font-medium">Ganancia</th>
               <th className="px-5 py-3 text-right font-medium">Margen</th>
             </tr>
@@ -342,17 +342,21 @@ function RentabilidadPorProducto({ data }: { data: ReporteRentabilidad }) {
                       ? "Productos no registrados"
                       : [p.marca, p.modelo, p.color].filter(Boolean).join(" · ")}
                   </p>
+                  <p className="text-xs text-ink-soft sm:hidden">
+                    {p.unidades_vendidas} uds. ·{" "}
+                    <span className="whitespace-nowrap">Vendido {formatMoney(p.ingresos)}</span>
+                  </p>
                 </td>
-                <td className="px-5 py-4 text-center tabular-nums text-ink-soft">
+                <td className="hidden px-5 py-4 text-center tabular-nums text-ink-soft sm:table-cell">
                   {p.unidades_vendidas}
                 </td>
-                <td className="px-5 py-4 text-right tabular-nums text-ink-soft">
+                <td className="hidden px-5 py-4 text-right tabular-nums text-ink-soft sm:table-cell">
                   {formatMoney(p.ingresos)}
                 </td>
-                <td className="px-5 py-4 text-right tabular-nums text-ink-soft">
+                <td className="hidden px-5 py-4 text-right tabular-nums text-ink-soft sm:table-cell">
                   {formatMoney(p.costo)}
                 </td>
-                <td className="px-5 py-4 text-right font-semibold tabular-nums text-emerald-600">
+                <td className="whitespace-nowrap px-2 py-4 text-right font-semibold sm:px-5 tabular-nums text-emerald-600">
                   {formatMoney(p.ganancia)}
                 </td>
                 <td className="px-5 py-4 text-right tabular-nums text-ink">

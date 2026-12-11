@@ -19,18 +19,22 @@ import { ProductoVentaTable } from "@/components/ventas/ProductoVentaTable";
 import { TotalCard } from "@/components/ventas/TotalCard";
 import { ConfirmVentaModal } from "@/components/ventas/ConfirmVentaModal";
 import { CancelVentaModal } from "@/components/ventas/CancelVentaModal";
+import { BarraCarrito } from "@/components/ventas/BarraCarrito";
+import { VentaRegistradaModal } from "@/components/ventas/VentaRegistradaModal";
 import { LineaLibreModal } from "@/components/ventas/LineaLibreModal";
 import { Button } from "@/components/ui/Button";
+import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useToast } from "@/context/ToastContext";
-import { validateDiscount } from "@/utils/discount";
+import { calcularVuelto, validateDiscount } from "@/utils/discount";
 import * as productoService from "@/services/productoService";
 import * as ventaService from "@/services/ventaService";
 import * as clienteService from "@/services/clienteService";
 import type { Producto } from "@/types/producto";
 import { cartItemKey, type CartItem } from "@/types/cart";
 import type { Cliente } from "@/types/cliente";
+import type { Venta } from "@/types/venta";
 import type { ComboParaVender } from "@/types/rotacion";
 
 const SELECT_CLS =
@@ -38,7 +42,9 @@ const SELECT_CLS =
 
 export function VentasPage() {
   const toast = useToast();
-  const cart = useCart();
+  const { user } = useAuth();
+  const cart = useCart(user?.id);
+  const carritoRef = useRef<HTMLDivElement>(null);
 
   // --- Búsqueda de productos ---
   const [search, setSearch] = useState("");
@@ -98,6 +104,10 @@ export function VentasPage() {
   const [libreOpen, setLibreOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fechaBoleta, setFechaBoleta] = useState("");
+  const [recibido, setRecibido] = useState("");
+  const [registrada, setRegistrada] = useState<{ venta: Venta; vuelto: number | null } | null>(
+    null,
+  );
 
   // Carga de clientes (una vez).
   useEffect(() => {
@@ -111,6 +121,35 @@ export function VentasPage() {
       active = false;
     };
   }, []);
+
+  // Venta a medias recuperada: precios y stock pudieron cambiar mientras tanto.
+  const { actualizarProductos } = cart;
+  const recuperados = useRef(
+    cart.items.flatMap((it) => (it.kind === "producto" ? [it] : [])),
+  );
+  useEffect(() => {
+    const previos = recuperados.current;
+    if (previos.length === 0) return;
+    let active = true;
+    Promise.all(previos.map((it) => productoService.getProducto(it.producto.id)))
+      .then((actuales) => {
+        if (!active) return;
+        actualizarProductos(actuales);
+        const cambio = actuales.some((p, i) => {
+          const { producto, cantidad } = previos[i];
+          return (
+            !p.is_active ||
+            p.stock < cantidad ||
+            Number(p.precio_venta) !== Number(producto.precio_venta)
+          );
+        });
+        if (cambio) toast.warning("Cambió un precio o el stock: revisa el carrito");
+      })
+      .catch(() => {}); // El servidor vuelve a validar todo al registrar.
+    return () => {
+      active = false;
+    };
+  }, [actualizarProductos, toast]);
 
   // Carga inicial y búsqueda. Vacío = lista general; con término = /buscar.
   const loadProductos = useCallback(async (term: string) => {
@@ -170,6 +209,9 @@ export function VentasPage() {
       .catch(() => toast.error("No se pudo cargar el combo"));
   }, [combo, navigate, addItem, setDescuento, toast]);
 
+  // El vuelto solo tiene sentido si se cobra en efectivo ahora mismo.
+  const cobraEfectivo = cart.metodoPago === "efectivo" && cart.tipoPago === "contado";
+
   // --- Handlers de carrito ---
   const handleAdd = (producto: Producto) => {
     const result = cart.addItem(producto);
@@ -177,6 +219,8 @@ export function VentasPage() {
       toast.warning("Producto agotado");
     } else if (result === "max_stock") {
       toast.warning("Alcanzaste el stock disponible");
+    } else if (!window.matchMedia("(min-width: 1024px)").matches) {
+      return; // La barra del carrito ya lo muestra y el aviso taparía el buscador.
     } else if (result === "incremented") {
       toast.success("Cantidad actualizada");
     } else {
@@ -210,6 +254,7 @@ export function VentasPage() {
       return;
     }
     setSubmitting(true);
+    cart.setRegistrando(true);
     try {
       const payload = ventaService.buildVentaPayload(cart.items, cart.descuento, {
         metodoPago: cart.metodoPago,
@@ -220,12 +265,8 @@ export function VentasPage() {
       });
       payload.fecha = fecha;
       const venta = await ventaService.createVenta(payload);
-      const credito = venta.tipo_pago === "credito";
-      toast.success(
-        credito
-          ? `Venta al crédito registrada · ${venta.numero_boleta}`
-          : `Venta registrada · ${venta.numero_boleta}`,
-      );
+      const vuelto = cobraEfectivo ? calcularVuelto(recibido, Number(venta.total)) : null;
+      setRegistrada({ venta, vuelto: vuelto !== null && vuelto >= 0 ? vuelto : null });
       cart.clear();
       setFechaBoleta("");
       setConfirmOpen(false);
@@ -238,8 +279,19 @@ export function VentasPage() {
       toast.error(e instanceof Error ? e.message : "No se pudo registrar la venta");
     } finally {
       setSubmitting(false);
+      cart.setRegistrando(false);
     }
   };
+
+  const handleNuevaVenta = useCallback(() => {
+    setRegistrada(null);
+    setSearch("");
+    window.scrollTo({ top: 0 });
+    // En el celular no se enfoca: abriría el teclado sobre la lista.
+    if (window.matchMedia("(pointer: fine)").matches) {
+      window.setTimeout(() => document.getElementById("buscar-producto-venta")?.focus(), 0);
+    }
+  }, []);
 
   // --- Cancelar venta ---
   const handleCancel = () => {
@@ -262,6 +314,7 @@ export function VentasPage() {
       toast.error(clienteError);
       return;
     }
+    setRecibido("");
     setConfirmOpen(true);
   };
 
@@ -336,6 +389,7 @@ export function VentasPage() {
         </div>
 
         {/* --- Derecha: resumen (sticky) --- */}
+        <div ref={carritoRef} className="min-w-0 scroll-mt-20">
         <TotalCard
           items={cart.items}
           totals={cart.totals}
@@ -363,7 +417,18 @@ export function VentasPage() {
           onCancel={() => setCancelOpen(true)}
           onConfirm={openConfirm}
         />
+        </div>
       </div>
+
+      <BarraCarrito totals={cart.totals} carritoRef={carritoRef} />
+
+      {registrada ? (
+        <VentaRegistradaModal
+          venta={registrada.venta}
+          vuelto={registrada.vuelto}
+          onNuevaVenta={handleNuevaVenta}
+        />
+      ) : null}
 
       <ConfirmVentaModal
         open={confirmOpen}
@@ -372,6 +437,8 @@ export function VentasPage() {
         submitting={submitting}
         fecha={fechaBoleta}
         onFechaChange={setFechaBoleta}
+        recibido={cobraEfectivo ? recibido : null}
+        onRecibidoChange={setRecibido}
         onConfirm={handleConfirm}
         onClose={() => {
           if (!submitting) setConfirmOpen(false);

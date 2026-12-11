@@ -4,12 +4,13 @@
  * La primera columna "Producto" agrupa el código (chip), el nombre (que puede
  * ocupar varias líneas para apreciar nombres largos) y la representación. El
  * resto de columnas no se parten (whitespace-nowrap) para mantener las filas
- * ordenadas. Tiene scroll horizontal en pantallas estrechas, skeleton de carga
+ * ordenadas. En pantallas estrechas se muestran tarjetas. Tiene skeleton de carga
  * y paginación de 10; el estado vacío lo decide la página (EmptyProducts).
  */
 
 import { useState } from "react";
 import { PackagePlus, Pencil, Power, Trash2 } from "lucide-react";
+import { ProductoCard } from "@/components/productos/ProductoCard";
 import { StockBadge } from "@/components/productos/StockBadge";
 import { ActionIcon } from "@/components/ui/ActionIcon";
 import { Pagination } from "@/components/ui/Pagination";
@@ -60,7 +61,24 @@ export function ProductoTable({
 
   return (
     <div>
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+        {loading
+          ? Array.from({ length: 4 }).map((_, i) => (
+              <li key={i} className="h-40 animate-pulse rounded-2xl border border-line bg-line/40" />
+            ))
+          : visible.map((p) => (
+              <ProductoCard
+                key={p.id}
+                producto={p}
+                onEdit={onEdit}
+                onStock={onStock}
+                onDelete={onDelete}
+                onReactivar={onReactivar}
+              />
+            ))}
+      </ul>
+
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-card lg:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1040px] border-separate border-spacing-0 text-left text-sm">
             <thead>

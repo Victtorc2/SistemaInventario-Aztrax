@@ -12,6 +12,7 @@
 import { memo, useCallback } from "react";
 import { Ban, Eye, FileText, Pencil, Printer } from "lucide-react";
 import { formatMoney, formatDate } from "@/utils/format";
+import { HistorialCard } from "@/components/historial/HistorialCard";
 import { ActionIcon } from "@/components/ui/ActionIcon";
 import { Pagination } from "@/components/ui/Pagination";
 import { TableSkeleton } from "@/components/ui/skeletons/TableSkeleton";
@@ -56,7 +57,20 @@ export function HistorialTable({
 
   return (
     <div>
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+        {items.map((item) => (
+          <HistorialCard
+            key={item.id}
+            item={item}
+            onVerDetalle={onVerDetalle}
+            onVerBoleta={onVerBoleta}
+            onAnular={onAnular}
+            onEditar={onEditar}
+          />
+        ))}
+      </ul>
+
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-card lg:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="bg-paper/50">

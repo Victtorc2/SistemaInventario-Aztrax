@@ -65,7 +65,7 @@ function SaldoCard({
   accent: string;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+    <div className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
       <div className="mb-3 flex items-center gap-2">
         <span
           className={`flex h-9 w-9 items-center justify-center rounded-lg text-white ${accent}`}
@@ -74,10 +74,10 @@ function SaldoCard({
         </span>
         <p className="font-semibold text-ink">{label}</p>
       </div>
-      <p className="text-2xl font-semibold tabular-nums text-ink">
+      <p className="text-xl font-semibold tabular-nums text-ink sm:text-2xl">
         {formatMoney(saldo)}
       </p>
-      <div className="mt-3 flex items-center justify-between border-t border-line/60 pt-2 text-xs">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 border-t border-line/60 pt-2 text-xs">
         <span className="text-emerald-600">+ {formatMoney(ingresos)}</span>
         <span className="text-danger">− {formatMoney(egresos)}</span>
       </div>
@@ -265,7 +265,7 @@ export function GastosPage() {
         <div className="flex flex-col gap-6">
           {/* Saldo por método */}
           {saldo ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
               <SaldoCard
                 label="Efectivo"
                 icon={<Banknote size={18} />}
@@ -282,7 +282,7 @@ export function GastosPage() {
                 egresos={saldo.yape.egresos}
                 saldo={saldo.yape.saldo}
               />
-              <div className="rounded-2xl border border-line bg-ink p-5 text-white shadow-card">
+              <div className="col-span-2 rounded-2xl border border-line bg-ink p-4 sm:col-span-1 sm:p-5 text-white shadow-card">
                 <div className="mb-3 flex items-center gap-2">
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
                     <Wallet size={18} />

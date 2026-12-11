@@ -44,11 +44,11 @@ export function CarritoTable({
         const max =
           item.kind === "producto" ? item.producto.stock : Number.POSITIVE_INFINITY;
         return (
-          <li key={key} className="flex flex-wrap items-center gap-3 py-3">
+          <li key={key} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
             {/* Producto + precio unitario */}
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-ink">{nombre}</p>
-              <p className="text-xs text-ink-faint">
+            <div className="min-w-0 basis-full">
+              <p className="break-words text-sm font-medium text-ink">{nombre}</p>
+              <p className="text-xs text-ink-soft">
                 {formatMoney(precioVenta(item))} c/u · {sub}
               </p>
             </div>
@@ -62,7 +62,7 @@ export function CarritoTable({
             />
 
             {/* Subtotal de la línea */}
-            <span className="w-20 text-right text-sm font-semibold tabular-nums text-ink">
+            <span className="ml-auto text-right text-sm font-semibold tabular-nums text-ink">
               {formatMoney(lineSubtotal(item))}
             </span>
 

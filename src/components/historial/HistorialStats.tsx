@@ -30,7 +30,7 @@ function toNum(v: string | number): number {
 export function HistorialStats({ items, totalVentas, loading }: HistorialStatsProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <CardSkeleton />
         <CardSkeleton />
         <CardSkeleton />
@@ -47,7 +47,7 @@ export function HistorialStats({ items, totalVentas, loading }: HistorialStatsPr
   const ventasHoy = items.filter((it) => it.fecha.slice(0, 10) === hoy).length;
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
       <Stat
         icon={Receipt}
         label="Total ventas"
@@ -82,12 +82,12 @@ function Stat({
   hint: string;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-card transition-all duration-200 hover:shadow-md">
+    <div className="rounded-2xl border border-line bg-white p-4 shadow-card last:col-span-2 sm:p-5 sm:last:col-span-1 transition-all duration-200 hover:shadow-md">
       <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-line/60 text-ink-soft">
         <Icon size={18} />
       </div>
       <p className="text-sm text-ink-faint">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
+      <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
         {value}
       </p>
       <p className="mt-1 text-xs text-ink-faint">{hint}</p>

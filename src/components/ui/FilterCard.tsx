@@ -39,7 +39,7 @@ export function FilterCard({
       aria-pressed={activo}
       onClick={onClick}
       className={[
-        "flex items-start gap-3 rounded-2xl border bg-white p-4 text-left shadow-card transition-all",
+        "flex flex-col items-start gap-2 rounded-2xl border bg-white p-4 last:col-span-2 last:flex-row last:gap-3 sm:flex-row sm:gap-3 sm:last:col-span-1 text-left shadow-card transition-all",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
         activo ? "border-accent ring-2 ring-accent/20" : "border-line hover:border-accent/40",
       ].join(" ")}

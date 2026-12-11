@@ -159,7 +159,7 @@ export function RotacionPanel() {
         />
       </div>
 
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <FilterCard
           icon={Flame} tono="verde" titulo="Se venden rápido"
           valor={resumen?.rapida ?? null} ayuda="Los que más rápido salen"

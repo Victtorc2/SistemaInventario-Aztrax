@@ -60,7 +60,10 @@ export function Navbar({ onOpenSidebar, onOpenAsistente }: NavbarProps) {
             {user?.nombre ?? "Administrador"}
           </p>
         </div>
-        <LogoutButton />
+        {/* En el celular está al final del menú lateral. */}
+        <div className="hidden md:block">
+          <LogoutButton />
+        </div>
       </div>
     </header>
   );

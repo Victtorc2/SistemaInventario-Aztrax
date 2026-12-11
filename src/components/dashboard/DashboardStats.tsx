@@ -99,7 +99,7 @@ export function DashboardStats({ resumen, periodo }: DashboardStatsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((c) => (
         <StatCard key={c.label} {...c} />
       ))}
@@ -135,7 +135,7 @@ function StatCard({
   const ring = alert ? ALERT_RING[tone] ?? "" : "";
 
   const base = [
-    "group relative block rounded-2xl border bg-white p-5 shadow-card",
+    "group relative block rounded-2xl border bg-white p-4 shadow-card sm:p-5",
     "transition-all duration-200",
     ring || "border-line",
     to ? "hover:-translate-y-0.5 hover:shadow-md" : "hover:shadow-md",
@@ -161,7 +161,7 @@ function StatCard({
         ) : null}
       </div>
       <p className="text-sm text-ink-faint">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
+      <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">
         {value}
       </p>
       {hint ? <p className="mt-1 text-xs text-ink-faint">{hint}</p> : null}

@@ -83,7 +83,7 @@ export function TotalCard({
   const empty = items.length === 0;
 
   return (
-    <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+    <div className="flex flex-col lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] overflow-hidden rounded-2xl border border-line bg-white shadow-card">
       <div className="shrink-0 border-b border-line px-5 py-3.5">
         <h2 className="text-sm font-semibold tracking-tight">Resumen de venta</h2>
       </div>
@@ -138,7 +138,6 @@ export function TotalCard({
               <Button
                 type="button"
                 variant="ghost"
-                fullWidth
                 onClick={onCancel}
                 disabled={submitting}
               >
@@ -147,6 +146,7 @@ export function TotalCard({
               <Button
                 type="button"
                 fullWidth
+                className="whitespace-nowrap"
                 onClick={onConfirm}
                 loading={submitting}
                 disabled={Boolean(discountError) || Boolean(clienteError)}

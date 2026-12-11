@@ -88,3 +88,10 @@ export function validateDiscount(
   }
   return null;
 }
+
+/** Vuelto en soles (negativo si falta dinero); null si no se escribió un monto. */
+export function calcularVuelto(recibido: string, total: number): number | null {
+  const monto = Number(recibido.replace(",", "."));
+  if (!recibido.trim() || !Number.isFinite(monto)) return null;
+  return Math.round((monto - total) * 100) / 100;
+}

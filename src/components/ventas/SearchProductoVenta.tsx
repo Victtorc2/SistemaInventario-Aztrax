@@ -24,7 +24,9 @@ export function SearchProductoVenta({
         className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint"
       />
       <input
+        id="buscar-producto-venta"
         type="search"
+        aria-label="Buscar producto"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Buscar producto..."

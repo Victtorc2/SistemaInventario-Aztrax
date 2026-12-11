@@ -6,6 +6,7 @@
  */
 
 import { Modal } from "@/components/ui/Modal";
+import { CalculadoraVuelto } from "@/components/ventas/CalculadoraVuelto";
 import { Button } from "@/components/ui/Button";
 import { formatMoney } from "@/utils/format";
 import type { CartTotals, MetodoPago } from "@/types/cart";
@@ -17,6 +18,9 @@ interface ConfirmVentaModalProps {
   submitting: boolean;
   fecha: string;
   onFechaChange: (fecha: string) => void;
+  /** Con cuánto paga el cliente; null si no se cobra en efectivo. */
+  recibido: string | null;
+  onRecibidoChange: (recibido: string) => void;
   onConfirm: (fecha: string) => void;
   onClose: () => void;
 }
@@ -28,6 +32,8 @@ export function ConfirmVentaModal({
   submitting,
   fecha,
   onFechaChange,
+  recibido,
+  onRecibidoChange,
   onConfirm,
   onClose,
 }: ConfirmVentaModalProps) {
@@ -73,6 +79,15 @@ export function ConfirmVentaModal({
           <span className="font-medium text-ink">{metodoLabel}</span>
         </div>
       </div>
+
+      {recibido !== null ? (
+        <CalculadoraVuelto
+          total={totals.total}
+          recibido={recibido}
+          onChange={onRecibidoChange}
+          disabled={submitting}
+        />
+      ) : null}
 
       <div className="mt-4">
         <label htmlFor="fecha-boleta" className="block text-sm font-medium text-ink">
