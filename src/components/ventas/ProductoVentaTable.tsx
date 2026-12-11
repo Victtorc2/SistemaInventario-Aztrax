@@ -71,14 +71,11 @@ export function ProductoVentaTable({
           <table className="w-full text-left text-sm">
             <thead className="bg-paper/50">
               <tr className="border-b border-line text-xs uppercase tracking-wide text-ink-faint">
-                <th className="hidden px-4 py-3 font-medium md:table-cell">Código</th>
+                <th className="hidden px-4 py-3 font-medium xl:table-cell">Código</th>
                 <th className="px-4 py-3 font-medium">Producto</th>
-                <th className="hidden px-4 py-3 font-medium md:table-cell">Marca</th>
-                <th className="hidden px-4 py-3 font-medium lg:table-cell">Modelo</th>
-                <th className="hidden px-4 py-3 font-medium lg:table-cell">Color</th>
                 <th className="px-4 py-3 text-right font-medium">Precio</th>
-                <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Stock</th>
-                <th className="hidden px-4 py-3 font-medium lg:table-cell">Estado</th>
+                <th className="hidden px-4 py-3 text-right font-medium xl:table-cell">Stock</th>
+                <th className="hidden px-4 py-3 font-medium min-[1700px]:table-cell">Estado</th>
                 <th className="px-4 py-3 text-right font-medium">Acción</th>
               </tr>
             </thead>
@@ -90,32 +87,27 @@ export function ProductoVentaTable({
                   key={p.id}
                   className="border-b border-line/60 transition-colors last:border-0 hover:bg-paper/60"
                 >
-                  <td className="hidden px-4 py-3 font-mono text-xs text-ink-soft md:table-cell">
+                  <td className="hidden px-4 py-3 font-mono text-xs text-ink-soft xl:table-cell">
                     {p.codigo}
                   </td>
                   <td className="px-4 py-3 font-medium text-ink">
                     {p.nombre}
-                    {/* En móvil, marca, modelo y stock van como subtexto (esas columnas se ocultan). */}
-                    <span className="mt-0.5 block text-xs font-normal text-ink-faint md:hidden">
+                    {/* Bajo el nombre y no en columnas: así el precio y "Agregar"
+                        siempre caben junto al carrito. */}
+                    <span className="mt-0.5 block text-xs font-normal text-ink-soft">
                       {p.marca}
                       {p.modelo ? ` / ${p.modelo}` : ""}
-                      {p.color ? ` / ${p.color}` : ""} · Stock: {p.stock}
+                      {p.color ? ` / ${p.color}` : ""}
+                      <span className="xl:hidden"> · Stock: {p.stock}</span>
                     </span>
-                  </td>
-                  <td className="hidden px-4 py-3 text-ink-soft md:table-cell">{p.marca}</td>
-                  <td className="hidden px-4 py-3 text-ink-soft lg:table-cell">
-                    {p.modelo || "—"}
-                  </td>
-                  <td className="hidden px-4 py-3 text-ink-soft lg:table-cell">
-                    {p.color || "—"}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-ink-soft">
                     {formatMoney(p.precio_venta)}
                   </td>
-                  <td className="hidden px-4 py-3 text-right font-medium tabular-nums text-ink sm:table-cell">
+                  <td className="hidden px-4 py-3 text-right font-medium tabular-nums text-ink xl:table-cell">
                     {p.stock}
                   </td>
-                  <td className="hidden px-4 py-3 lg:table-cell">
+                  <td className="hidden px-4 py-3 min-[1700px]:table-cell">
                     <StockBadge estado={p.estado} />
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -127,7 +119,7 @@ export function ProductoVentaTable({
                       aria-label={`Agregar ${p.nombre}`}
                     >
                       <Plus size={14} />
-                      <span className="hidden sm:inline">Agregar</span>
+                      <span className="hidden sm:inline lg:hidden xl:inline">Agregar</span>
                     </button>
                   </td>
                 </tr>

@@ -58,6 +58,12 @@ export async function getProductos(
   return items;
 }
 
+/** Un producto por id. */
+export async function getProducto(id: number): Promise<Producto> {
+  const { data } = await axiosClient.get<Producto>(`/productos/${id}`);
+  return data;
+}
+
 /** Búsqueda dedicada por nombre o código (endpoint /productos/buscar). */
 export async function searchProductos(q: string): Promise<Producto[]> {
   const { data } = await axiosClient.get<Producto[]>("/productos/buscar", {

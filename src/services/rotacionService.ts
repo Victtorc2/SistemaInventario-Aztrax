@@ -12,6 +12,7 @@ import type {
   MovimientoStock,
   ReporteRotacion,
   SugerenciaCompra,
+  SugerenciasCombos,
 } from "@/types/rotacion";
 
 export async function getRotacion(filtros: FiltrosRotacion): Promise<ReporteRotacion> {
@@ -35,6 +36,18 @@ export async function getSugerencias(cobertura: number): Promise<SugerenciaCompr
     return data;
   } catch (error) {
     throw new Error(resolveAxiosError(error, "No se pudieron cargar los productos por pedir"));
+  }
+}
+
+/** Qué ofrecer junto, con `descuento` % de rebaja en el producto que no sale. */
+export async function getCombos(descuento: number): Promise<SugerenciasCombos> {
+  try {
+    const { data } = await axiosClient.get<SugerenciasCombos>("/rotacion/combos", {
+      params: { descuento },
+    });
+    return data;
+  } catch (error) {
+    throw new Error(resolveAxiosError(error, "No se pudieron cargar los combos"));
   }
 }
 

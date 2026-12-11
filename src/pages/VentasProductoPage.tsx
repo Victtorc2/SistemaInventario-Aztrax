@@ -1,17 +1,19 @@
 /**
  * VentasProductoPage: qué se vende más.
  *
- * Dos pestañas: el ritmo de venta reciente (para decidir) y el total histórico
- * de cada producto (para consultar).
+ * Pestañas: el ritmo de venta reciente, los combos sugeridos a partir de él y el
+ * total histórico de cada producto.
  */
 
 import { useState } from "react";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { CombosPanel } from "@/components/rotacion/CombosPanel";
 import { HistorialVentasPanel } from "@/components/rotacion/HistorialVentasPanel";
 import { RotacionPanel } from "@/components/rotacion/RotacionPanel";
 
 const PESTANAS = [
   { id: "ritmo", label: "Lo que más sale", Panel: RotacionPanel },
+  { id: "combos", label: "Combos sugeridos", Panel: CombosPanel },
   { id: "historial", label: "Total histórico", Panel: HistorialVentasPanel },
 ] as const;
 

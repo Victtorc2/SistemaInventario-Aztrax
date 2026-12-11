@@ -10,7 +10,8 @@
  * y la llamada al backend.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { PlusCircle, X } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { SearchProductoVenta } from "@/components/ventas/SearchProductoVenta";
@@ -30,6 +31,7 @@ import * as clienteService from "@/services/clienteService";
 import type { Producto } from "@/types/producto";
 import { cartItemKey, type CartItem } from "@/types/cart";
 import type { Cliente } from "@/types/cliente";
+import type { ComboParaVender } from "@/types/rotacion";
 
 const SELECT_CLS =
   "rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink-soft transition-all focus:border-accent focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-paper/60 disabled:text-ink-faint";
@@ -144,6 +146,30 @@ export function VentasPage() {
     [cart.tipoPago, cart.clienteId],
   );
 
+  // --- Combo elegido en "Combos sugeridos": llega por la navegación ---
+  const navigate = useNavigate();
+  const combo = (useLocation().state as { combo?: ComboParaVender } | null)?.combo;
+  const comboCargado = useRef(false);
+  const { addItem, setDescuento } = cart;
+  useEffect(() => {
+    if (!combo || comboCargado.current) return;
+    comboCargado.current = true;
+    // Se borra de la navegación para que recargar la página no lo repita.
+    navigate(".", { replace: true, state: null });
+    Promise.all(combo.productos.map(productoService.getProducto))
+      .then((productos) => {
+        // O entran todos o ninguno: la rebaja solo vale para el combo completo.
+        if (!productos.every((p) => p.stock > 0)) {
+          toast.warning("Un producto del combo ya no está disponible");
+          return;
+        }
+        productos.forEach((p) => addItem(p));
+        if (combo.ahorro > 0) setDescuento("monto", combo.ahorro);
+        toast.success("Combo en el carrito: revisa y confirma la venta");
+      })
+      .catch(() => toast.error("No se pudo cargar el combo"));
+  }, [combo, navigate, addItem, setDescuento, toast]);
+
   // --- Handlers de carrito ---
   const handleAdd = (producto: Producto) => {
     const result = cart.addItem(producto);
@@ -244,9 +270,9 @@ export function VentasPage() {
       title="Nueva venta"
       subtitle="Busca y agrega productos al carrito"
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* --- Izquierda: productos --- */}
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex-1">
               <SearchProductoVenta value={search} onChange={setSearch} />

@@ -104,3 +104,44 @@ export interface MovimientoStock {
   nota: string | null;
   fecha: string;
 }
+
+export interface ComboProducto {
+  producto_id: number;
+  codigo: string;
+  nombre: string;
+  marca: string;
+  modelo: string | null;
+  color: string | null;
+  categoria: string;
+  precio: string | number;
+  stock: number;
+  venta_diaria: number;
+  valor_stock: string | number;
+}
+
+export interface Combo {
+  gancho: ComboProducto;
+  acompanante: ComboProducto;
+  /** Por qué se sugieren juntos; `boletas` es cuántas lo respaldan. */
+  motivo: "juntos" | "categorias" | "gancho";
+  boletas: number;
+  precio_normal: string | number;
+  precio_combo: string | number;
+  ahorro: string | number;
+  ganancia: string | number;
+  ganancia_extra: string | number;
+  cantidad_posible: number;
+}
+
+export interface SugerenciasCombos {
+  mover: Combo[];
+  juntos: Combo[];
+  omitidos: number;
+}
+
+/** Lo que CombosPanel deja en la navegación para armar la venta. */
+export interface ComboParaVender {
+  /** Ids de los productos. */
+  productos: number[];
+  ahorro: number;
+}
