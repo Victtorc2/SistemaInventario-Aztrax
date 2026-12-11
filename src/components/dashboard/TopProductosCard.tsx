@@ -20,6 +20,7 @@ import {
   YAxis,
 } from "recharts";
 import { TrendingUp } from "lucide-react";
+import { enUnaLinea } from "@/components/dashboard/ChartCard";
 import { formatMoney } from "@/utils/format";
 import type { TopProducto } from "@/types/dashboard";
 
@@ -34,13 +35,17 @@ function toNum(v: string | number): number {
 }
 
 /** Recorta nombres largos para que quepan en el eje. */
-function corto(nombre: string, max = 16): string {
+function corto(nombre: string, max = 20): string {
   return nombre.length > max ? `${nombre.slice(0, max - 1)}…` : nombre;
 }
 
 export function TopProductosCard({ data, periodo }: TopProductosCardProps) {
+  // El mismo producto en varios colores se distingue poniendo el color delante.
+  const etiqueta = (p: TopProducto) =>
+    p.color && data.some((o) => o !== p && o.nombre === p.nombre) ? `${p.color} · ${p.nombre}` : p.nombre;
   const chartData = data.map((p) => ({
-    nombre: corto(p.nombre),
+    id: p.producto_id,
+    nombre: enUnaLinea(corto(etiqueta(p))),
     nombreFull: p.nombre,
     detalle: [p.marca, p.modelo, p.color].filter(Boolean).join(" · "),
     unidades: p.unidades_vendidas,
@@ -80,14 +85,16 @@ export function TopProductosCard({ data, periodo }: TopProductosCardProps) {
               <XAxis type="number" hide />
               <YAxis
                 type="category"
-                dataKey="nombre"
-                width={104}
+                dataKey="id"
+                tickFormatter={(_, i: number) => chartData[i]?.nombre ?? ""}
+                width={130}
                 tick={{ fontSize: 11, fill: "#6b6780" }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
                 cursor={{ fill: "rgba(99,102,241,0.06)" }}
+                labelFormatter={() => ""}
                 contentStyle={{
                   borderRadius: 12,
                   border: "1px solid #ebe7f2",

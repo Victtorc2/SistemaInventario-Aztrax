@@ -3,7 +3,7 @@
  *
  * Consume GET /dashboard y muestra: KPIs (ventas, inventario), gráfico de
  * ventas por día, desglose por método de pago y ranking de productos más
- * vendidos. Maneja estados de carga (skeletons), error (con reintento) y un
+ * vendidos. GET /dashboard/graficos alimenta los demás gráficos. Maneja estados de carga (skeletons), error (con reintento) y un
  * refresco manual que conserva los datos en pantalla mientras recarga.
  */
 
@@ -16,11 +16,18 @@ import { SaldoDisponibleCard } from "@/components/dashboard/SaldoDisponibleCard"
 import { VentasChart } from "@/components/dashboard/VentasChart";
 import { MetodosPagoCard } from "@/components/dashboard/MetodosPagoCard";
 import { TopProductosCard } from "@/components/dashboard/TopProductosCard";
+import {
+  CategoriasCard,
+  ComparacionMesCard,
+  HorasCard,
+  MesesCard,
+  SemanaCard,
+} from "@/components/dashboard/GraficosVentas";
 import { CardSkeleton } from "@/components/ui/skeletons/CardSkeleton";
-import { getDashboard } from "@/services/dashboardService";
+import { getDashboard, getGraficos } from "@/services/dashboardService";
 import { getSaldo } from "@/services/gastoService";
 import { getErrorMessage } from "@/utils/errorHandler";
-import type { DashboardCompleto } from "@/types/dashboard";
+import type { DashboardCompleto, GraficosDashboard } from "@/types/dashboard";
 import type { Saldo } from "@/types/gasto";
 
 /** Nº de productos mostrados en el ranking de más vendidos. */
@@ -39,6 +46,7 @@ export function InicioPage() {
     ? new Date(mes + "-01T12:00:00").toLocaleDateString("es-PE", { month: "long", year: "numeric" })
     : "Histórico";
   const [data, setData] = useState<DashboardCompleto | null>(null);
+  const [graficos, setGraficos] = useState<GraficosDashboard | null>(null);
   const [saldo, setSaldo] = useState<Saldo | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -57,15 +65,17 @@ export function InicioPage() {
         // La serie de ventas por día la maneja el propio VentasChart (con su
         // navegación temporal), así que aquí pedimos una ventana mínima; solo
         // nos interesan KPIs, métodos de pago y top productos.
-        // El saldo es secundario: si su endpoint falla (p. ej. backend sin
-        // migrar) no debe tumbar el dashboard, así que toleramos su error.
-        const [dash, sal] = await Promise.all([
+        // El saldo y los gráficos son secundarios: si su endpoint falla (p. ej.
+        // backend sin actualizar) no deben tumbar el dashboard.
+        const [dash, sal, graf] = await Promise.all([
           getDashboard(1, TOP_PRODUCTOS, mes || undefined),
           getSaldo().catch(() => null),
+          getGraficos(mes || undefined).catch(() => null),
         ]);
         if (id !== requestId.current) return;
         setData(dash);
         setSaldo(sal);
+        setGraficos(graf);
         setLastUpdated(new Date());
       } catch (e) {
         if (id !== requestId.current) return;
@@ -173,12 +183,32 @@ export function InicioPage() {
           <SaldoDisponibleCard saldo={saldo} />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
-            <VentasChart monthlyData={mes ? data.ventas_por_dia : undefined} reloadToken={lastUpdated?.getTime() ?? 0} />
-            <div className="flex flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-6">
+              <VentasChart monthlyData={mes ? data.ventas_por_dia : undefined} reloadToken={lastUpdated?.getTime() ?? 0} />
+              {graficos ? (
+                <>
+                  <ComparacionMesCard data={graficos.comparacion} />
+                  <MesesCard data={graficos.meses} />
+                </>
+              ) : (
+                <p role="status" className="rounded-2xl border border-line bg-white p-5 text-sm text-ink-soft">
+                  No se pudieron cargar los demás gráficos. Pulsa Refrescar para intentarlo de nuevo.
+                </p>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-col gap-6">
               <MetodosPagoCard data={data.metodos_pago} />
               <TopProductosCard data={data.top_productos} periodo={mes ? periodo : undefined} />
+              {graficos ? <CategoriasCard data={graficos.categorias} /> : null}
             </div>
           </div>
+
+          {graficos ? (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <SemanaCard data={graficos.semana} />
+              <HorasCard data={graficos.horas} />
+            </div>
+          ) : null}
         </div>
       )}
     </PageContainer>

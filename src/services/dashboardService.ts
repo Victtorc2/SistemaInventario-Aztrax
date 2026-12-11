@@ -8,6 +8,7 @@ import { axiosClient } from "@/api/axiosClient";
 import { resolveAxiosError } from "@/utils/errorHandler";
 import type {
   DashboardCompleto,
+  GraficosDashboard,
   ResumenDashboard,
   VentaPorDia,
 } from "@/types/dashboard";
@@ -47,6 +48,16 @@ export async function getDashboard(
     return data;
   } catch (error) {
     throw new Error(resolveAxiosError(error, "No se pudo cargar el dashboard"));
+  }
+}
+
+/** Datos de los gráficos: comparación, meses, semana, horas y categorías. */
+export async function getGraficos(mes?: string): Promise<GraficosDashboard> {
+  try {
+    const { data } = await axiosClient.get<GraficosDashboard>("/dashboard/graficos", { params: { mes } });
+    return data;
+  } catch (error) {
+    throw new Error(resolveAxiosError(error, "No se pudieron cargar los gráficos"));
   }
 }
 

@@ -59,3 +59,22 @@ export interface DashboardCompleto {
   top_productos: TopProducto[];
   metodos_pago: MetodoPagoResumen[];
 }
+
+/** GET /dashboard/graficos */
+export interface GraficosDashboard {
+  comparacion: {
+    /** YYYY-MM */
+    mes: string;
+    mes_anterior: string;
+    completo: boolean;
+    total_actual: Money;
+    total_anterior_a_la_fecha: Money;
+    /** Acumulado; null si el día no existe en ese mes o aún no llega. */
+    dias: { dia: number; actual: Money | null; anterior: Money | null }[];
+  };
+  meses: { mes: string; vendido: Money; ganancia: Money; ventas: number }[];
+  /** dia: 0 = lunes ... 6 = domingo */
+  semana: { dia: number; promedio: Money; ventas: number }[];
+  horas: { hora: number; ventas: number }[];
+  categorias: { nombre: string; monto: Money; unidades: number }[];
+}

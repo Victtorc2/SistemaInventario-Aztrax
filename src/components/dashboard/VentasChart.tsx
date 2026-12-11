@@ -20,6 +20,7 @@ import {
 } from "recharts";
 import { ChevronLeft, ChevronRight, LineChart } from "lucide-react";
 import { formatMoney } from "@/utils/format";
+import { hoyPeru } from "@/utils/rotacion";
 import { getVentasPorDia } from "@/services/dashboardService";
 import { getErrorMessage } from "@/utils/errorHandler";
 import type { VentaPorDia } from "@/types/dashboard";
@@ -96,7 +97,8 @@ export function VentasChart({ reloadToken = 0, monthlyData }: VentasChartProps) 
 
   const chartData = useMemo(
     () =>
-      (monthlyData ?? data).map((d) => ({
+      // Los días que aún no llegan no son ventas en cero: bajarían el promedio.
+      (monthlyData?.filter((d) => d.fecha <= hoyPeru()) ?? data).map((d) => ({
         fecha: fechaCorta(d.fecha),
         monto: toNum(d.monto),
         cantidad: d.cantidad,
@@ -228,7 +230,7 @@ export function VentasChart({ reloadToken = 0, monthlyData }: VentasChartProps) 
                   <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#ebe7f2" vertical={false} />
+              <CartesianGrid stroke="#e6e9ef" vertical={false} />
               <XAxis
                 dataKey="fecha"
                 tick={{ fontSize: 11, fill: "#8b86a0" }}
