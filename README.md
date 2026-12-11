@@ -9,6 +9,13 @@
 - **Actualizar stock** (en Productos y Por pedir): llegada de mercadería,
   corrección por conteo e historial de movimientos.
 
+## Asistente de IA
+
+El botón "Asistente" de la barra superior abre un chat que responde sobre el negocio y
+prepara operaciones en tarjetas que el usuario confirma. Está en `components/asistente`,
+con el estado en `hooks/useAsistente`. Se activa con `ANTHROPIC_API_KEY` **en el backend**;
+el panel no necesita ninguna clave.
+
 ## Clientes, fiado y rentabilidad
 
 - **Clientes** (`/clientes`): CRUD con búsqueda, filtro Todos/Con deuda y

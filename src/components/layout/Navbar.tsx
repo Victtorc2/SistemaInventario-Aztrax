@@ -2,20 +2,21 @@
  * Navbar: barra superior.
  *
  * Muestra (de izquierda a derecha): botón de menú en móvil, el breadcrumb,
- * la fecha actual (oculta en pantallas pequeñas) y el nombre del usuario con
- * un botón de logout compacto.
+ * la fecha actual (oculta en pantallas pequeñas), el acceso al asistente y el
+ * nombre del usuario con un botón de logout compacto.
  */
 
-import { Menu, CalendarDays } from "lucide-react";
+import { Menu, CalendarDays, Fish } from "lucide-react";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { useAuth } from "@/hooks/useAuth";
 
 interface NavbarProps {
   onOpenSidebar: () => void;
+  onOpenAsistente: () => void;
 }
 
-export function Navbar({ onOpenSidebar }: NavbarProps) {
+export function Navbar({ onOpenSidebar, onOpenAsistente }: NavbarProps) {
   const { user } = useAuth();
 
   // Fecha actual legible en español (p. ej. "lun, 26 may 2026").
@@ -45,6 +46,15 @@ export function Navbar({ onOpenSidebar }: NavbarProps) {
           <CalendarDays size={14} />
           {today}
         </span>
+        <button
+          type="button"
+          onClick={onOpenAsistente}
+          aria-label="Abrir asistente"
+          className="inline-flex items-center gap-2 rounded-xl bg-midnight px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-midnight-line focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+        >
+          <Fish size={16} className="text-accent" aria-hidden="true" />
+          <span className="hidden sm:inline">Asistente</span>
+        </button>
         <div className="hidden text-right sm:block">
           <p className="text-sm font-medium leading-none">
             {user?.nombre ?? "Administrador"}
