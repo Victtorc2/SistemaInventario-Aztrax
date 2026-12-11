@@ -17,6 +17,8 @@ export interface Proveedor {
   direccion: string | null;
   ruc: string | null;
   observaciones: string | null;
+  /** Días que tarda en llegar un pedido. */
+  dias_entrega: number;
   created_at: string;
 }
 
@@ -30,4 +32,5 @@ export interface ProveedorPayload {
   direccion?: string | null;
   ruc?: string | null;
   observaciones?: string | null;
+  dias_entrega?: number;
 }

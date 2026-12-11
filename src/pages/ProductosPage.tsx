@@ -20,10 +20,12 @@ import {
 import { ProductoTable } from "@/components/productos/ProductoTable";
 import { ProductoModal } from "@/components/productos/ProductoModal";
 import { DeleteProductoModal } from "@/components/productos/DeleteProductoModal";
+import { StockModal } from "@/components/productos/StockModal";
 import { EmptyProducts } from "@/components/productos/EmptyProducts";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useCatalogos } from "@/hooks/useCatalogos";
 import { useToast } from "@/context/ToastContext";
+import { detalleProducto } from "@/utils/rotacion";
 import * as productoService from "@/services/productoService";
 import type {
   EstadoProducto,
@@ -54,6 +56,7 @@ export function ProductosPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Producto | null>(null);
   const [deleting, setDeleting] = useState<Producto | null>(null);
+  const [stockDe, setStockDe] = useState<Producto | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
 
@@ -101,7 +104,13 @@ export function ProductosPage() {
     setSubmitting(true);
     try {
       if (editing) {
-        await productoService.updateProducto(editing.id, payload);
+        // Si no se tocó el stock, no se envía: así no se pisa una venta hecha
+        // mientras el formulario estaba abierto.
+        const { stock, ...resto } = payload;
+        await productoService.updateProducto(
+          editing.id,
+          stock === editing.stock ? resto : payload,
+        );
         toast.success("Producto actualizado");
       } else {
         await productoService.createProducto(payload);
@@ -218,6 +227,7 @@ export function ProductosPage() {
           productos={productos}
           loading={loading}
           onEdit={openEdit}
+          onStock={setStockDe}
           onDelete={(p) => setDeleting(p)}
           onReactivar={handleReactivar}
         />
@@ -236,6 +246,19 @@ export function ProductosPage() {
             setEditing(null);
           }
         }}
+      />
+
+      <StockModal
+        producto={
+          stockDe && {
+            id: stockDe.id,
+            nombre: stockDe.nombre,
+            detalle: detalleProducto(stockDe),
+            stock: stockDe.stock,
+          }
+        }
+        onClose={() => setStockDe(null)}
+        onSaved={() => void load(debouncedSearch, filters)}
       />
 
       <DeleteProductoModal

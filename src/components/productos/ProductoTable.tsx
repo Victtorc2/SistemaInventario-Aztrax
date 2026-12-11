@@ -9,7 +9,7 @@
  */
 
 import { useState } from "react";
-import { Pencil, Power, Trash2 } from "lucide-react";
+import { PackagePlus, Pencil, Power, Trash2 } from "lucide-react";
 import { StockBadge } from "@/components/productos/StockBadge";
 import { ActionIcon } from "@/components/ui/ActionIcon";
 import { Pagination } from "@/components/ui/Pagination";
@@ -36,6 +36,8 @@ interface ProductoTableProps {
   productos: Producto[];
   loading: boolean;
   onEdit: (p: Producto) => void;
+  /** Abre el registro de llegadas y correcciones de stock. */
+  onStock: (p: Producto) => void;
   onDelete: (p: Producto) => void;
   /** Reactiva un producto desactivado. */
   onReactivar: (p: Producto) => void;
@@ -45,6 +47,7 @@ export function ProductoTable({
   productos,
   loading,
   onEdit,
+  onStock,
   onDelete,
   onReactivar,
 }: ProductoTableProps) {
@@ -132,6 +135,15 @@ export function ProductoTable({
                       </td>
                       <td className="whitespace-nowrap border-b border-line/60 px-2 py-3.5">
                         <div className="flex items-center justify-end gap-0.5">
+                          {p.is_active ? (
+                            <ActionIcon
+                              intent="account"
+                              label={`Actualizar stock de ${p.nombre}`}
+                              onClick={() => onStock(p)}
+                            >
+                              <PackagePlus size={16} />
+                            </ActionIcon>
+                          ) : null}
                           <ActionIcon
                             intent="edit"
                             label={`Editar ${p.nombre}`}

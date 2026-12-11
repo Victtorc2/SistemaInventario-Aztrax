@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 interface ModalProps {
@@ -59,7 +60,9 @@ export function Modal({
 
   if (!open) return null;
 
-  return (
+  // En <body>: la animación de PageContainer usa transform, y dentro de ella
+  // `fixed` se mediría contra la página y no contra la pantalla.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
@@ -99,6 +102,7 @@ export function Modal({
             panel (cortando la parte superior del formulario). */}
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

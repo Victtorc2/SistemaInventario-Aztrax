@@ -81,7 +81,7 @@ export async function createProducto(
 /** Actualiza un producto existente. */
 export async function updateProducto(
   id: number,
-  payload: ProductoPayload,
+  payload: Partial<ProductoPayload>,
 ): Promise<Producto> {
   try {
     const { data } = await axiosClient.put<Producto>(

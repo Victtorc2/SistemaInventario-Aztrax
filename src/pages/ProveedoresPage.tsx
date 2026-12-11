@@ -29,6 +29,7 @@ function toPayload(values: ProveedorFormValues): ProveedorPayload {
     direccion: values.direccion ?? null,
     ruc: values.ruc ?? null,
     observaciones: values.observaciones ?? null,
+    dias_entrega: values.dias_entrega,
   };
 }
 

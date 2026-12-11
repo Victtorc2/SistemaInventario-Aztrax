@@ -1,5 +1,14 @@
 # Sistema Inventario — Frontend
 
+## Más vendidos, compras y stock
+
+- **Más vendidos** (`/ventas-por-producto`): ritmo de venta, tendencia y duración
+  del stock, por producto o juntando colores. Incluye el total histórico.
+- **Productos por pedir**: cantidades sugeridas por proveedor, editables, para
+  copiar o abrir en WhatsApp.
+- **Actualizar stock** (en Productos y Por pedir): llegada de mercadería,
+  corrección por conteo e historial de movimientos.
+
 ## Clientes, fiado y rentabilidad
 
 - **Clientes** (`/clientes`): CRUD con búsqueda, filtro Todos/Con deuda y

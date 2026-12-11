@@ -8,6 +8,7 @@
  * Mientras la página está cargando, muestra un esqueleto coherente.
  */
 
+import { hoyPeru } from "@/utils/rotacion";
 import { Receipt, Wallet, CalendarDays } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { formatMoney } from "@/utils/format";
@@ -42,7 +43,7 @@ export function HistorialStats({ items, totalVentas, loading }: HistorialStatsPr
   const montoPagina = items.reduce((acc, it) => acc + toNum(it.total), 0);
 
   // Ventas del día: comparamos por fecha local (yyyy-mm-dd).
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = hoyPeru();
   const ventasHoy = items.filter((it) => it.fecha.slice(0, 10) === hoy).length;
 
   return (

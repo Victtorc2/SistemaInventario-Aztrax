@@ -48,6 +48,15 @@ const proveedorSchema = z.object({
       .regex(/^\d{11}$/, "RUC inválido")
       .optional(),
   ),
+  dias_entrega: z.preprocess(
+    // Vacío no es 0: se pide el dato.
+    (v) => (emptyToUndef(v) === undefined ? undefined : Number(v)),
+    z
+      .number({ required_error: "Indica los días", invalid_type_error: "Escribe un número" })
+      .int("Debe ser un número entero")
+      .min(0, "No puede ser negativo")
+      .max(180, "Máximo 180 días"),
+  ),
   observaciones: z.preprocess(
     emptyToUndef,
     z.string().trim().max(300, "Máximo 300 caracteres").optional(),
@@ -81,6 +90,7 @@ export function ProveedorForm({
       direccion: defaultValues?.direccion ?? "",
       ruc: defaultValues?.ruc ?? "",
       observaciones: defaultValues?.observaciones ?? "",
+      dias_entrega: defaultValues?.dias_entrega ?? 7,
     },
   });
 
@@ -117,6 +127,17 @@ export function ProveedorForm({
         placeholder="Av. Perú 123"
         error={errors.direccion?.message}
         {...register("direccion")}
+      />
+
+      <InputField
+        label="¿Cuántos días tarda en llegar un pedido?"
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={180}
+        hint="Sirve para avisarte a tiempo qué debes pedir"
+        error={errors.dias_entrega?.message}
+        {...register("dias_entrega")}
       />
 
       <TextareaField
